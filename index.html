@@ -3,154 +3,406 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>متتبع المبيعات</title>
+  <title>متتبع المبيعات — ج.س</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f4f6f8; color: #111827; }
-    header { background: #0f766e; color: #fff; padding: 16px; font-size: 1.2rem; font-weight: 700; }
-    .container { max-width: 720px; margin: 16px auto; padding: 0 12px; }
-    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #f59e0b;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 32px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 18px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    }
+    .header-row {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header small { opacity: .88; display: block; margin-top: 2px; }
+    .pill-btn {
+      background: rgba(255,255,255,.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: .82rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .wrap { max-width: 760px; margin: 14px auto; padding: 0 12px; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .kpi .label { font-size: .78rem; color: var(--muted); }
+    .kpi .val { font-size: 1.05rem; font-weight: 800; margin-top: 4px; }
+    .kpi.warn .val { color: #b45309; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1rem; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    input, button { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 1rem; box-sizing: border-box; }
-    button { background: #0f766e; color: #fff; border: none; font-weight: 600; cursor: pointer; }
-    button.secondary { background: #334155; }
-    button.danger { background: #b91c1c; width: auto; padding: 6px 10px; font-size: .85rem; }
-    .stats { display: flex; justify-content: space-between; gap: 10px; }
-    .stat { flex: 1; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: 10px; text-align: center; }
-    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
-    th, td { padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: right; }
-    .actions { display: flex; gap: 8px; margin-top: 10px; }
+    .full { grid-column: 1 / -1; }
+    input, select, button {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: .95rem;
+      background: #fff;
+      color: var(--text);
+    }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary:active { transform: scale(.99); }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .toolbar > * { flex: 1 1 140px; }
+    .btn-lite {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sale-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .sale-title { font-weight: 700; font-size: .98rem; }
+    .sale-meta { font-size: .82rem; color: var(--muted); margin-top: 4px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: .75rem;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .badge.cash { background: #dcfce7; color: #166534; }
+    .badge.credit { background: #fef3c7; color: #92400e; }
+    .sale-right { text-align: left; min-width: 110px; }
+    .sale-total { font-weight: 800; color: var(--primary-dark); }
+    .mini-actions { display: flex; gap: 6px; margin-top: 8px; justify-content: flex-end; }
+    .mini-actions button { width: auto; padding: 5px 9px; font-size: .78rem; border-radius: 8px; }
+    .empty { text-align: center; color: var(--muted); padding: 22px 8px; }
+    @media (max-width: 560px) {
+      .kpis { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <header>تطبيق تتبع المبيعات</header>
-  <div class="container">
-    <div class="card stats">
-      <div class="stat">
-        <div>عدد العمليات</div>
-        <strong id="count">0</strong>
+  <header>
+    <div class="header-row">
+      <div>
+        <h1>متتبع المبيعات</h1>
+        <small id="todayLabel"></small>
       </div>
-      <div class="stat">
-        <div>إجمالي المبيعات</div>
-        <strong id="total">0.00</strong>
+      <button class="pill-btn" id="currencyBtn" onclick="toggleCurrency()">العملة: ج.س</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="kpis">
+      <div class="kpi">
+        <div class="label">مبيعات اليوم</div>
+        <div class="val" id="kpiToday">0 ج.س</div>
+      </div>
+      <div class="kpi">
+        <div class="label">إجمالي المبيعات</div>
+        <div class="val" id="kpiTotal">0 ج.س</div>
+      </div>
+      <div class="kpi warn">
+        <div class="label">آجل / ديون</div>
+        <div class="val" id="kpiCredit">0 ج.س</div>
       </div>
     </div>
 
     <form class="card" id="saleForm">
+      <h2>تسجيل عملية بيع جديدة</h2>
       <div class="grid">
-        <input id="item" placeholder="اسم الصنف / الخدمة" required />
-        <input id="qty" type="number" min="1" value="1" placeholder="الكمية" required />
-        <input id="price" type="number" min="0" step="0.01" placeholder="سعر الوحدة" required />
-        <input id="customer" placeholder="العميل (اختياري)" />
-      </div>
-      <div class="actions">
-        <button type="submit">إضافة عملية بيع</button>
+        <input id="item" placeholder="اسم الصنف أو الخدمة" required />
+        <input id="customer" placeholder="اسم العميل (اختياري)" />
+        <input id="qty" type="number" min="1" step="1" value="1" placeholder="الكمية" required />
+        <input id="price" type="number" min="0" step="0.01" placeholder="سعر الوحدة (ج.س)" required />
+        <select id="payment">
+          <option value="cash">نقدي (مدفوع)</option>
+          <option value="credit">آجل (دين)</option>
+        </select>
+        <button class="primary" type="submit">حفظ العملية</button>
       </div>
     </form>
 
     <div class="card">
-      <div class="actions" style="margin-top:0; margin-bottom:10px;">
-        <button class="secondary" type="button" onclick="exportCSV()">تصدير CSV</button>
-        <button class="danger" type="button" onclick="clearAll()">مسح الكل</button>
+      <h2>السجل والأدوات</h2>
+      <div class="toolbar">
+        <input id="search" placeholder="بحث بالصنف أو العميل..." oninput="render()" />
+        <select id="filterScope" onchange="render()">
+          <option value="all">كل الأيام</option>
+          <option value="today">اليوم فقط</option>
+          <option value="credit">الآجل فقط</option>
+        </select>
       </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>الصنف</th>
-              <th>العميل</th>
-              <th>الكمية</th>
-              <th>الإجمالي</th>
-              <th>التاريخ</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="rows"></tbody>
-        </table>
+      <div class="toolbar">
+        <button class="btn-lite" type="button" onclick="exportCSV()">تصدير CSV</button>
+        <button class="btn-lite" type="button" onclick="exportJSON()">نسخة احتياطية</button>
+        <button class="btn-lite" type="button" onclick="document.getElementById('importFile').click()">استعادة</button>
+        <button class="btn-danger" type="button" onclick="clearAll()">مسح الكل</button>
+        <input id="importFile" type="file" accept=".json" style="display:none" onchange="importJSON(event)" />
       </div>
+      <div id="list"></div>
     </div>
   </div>
 
   <script>
-    const KEY = "sales_tracker_v1";
+    const KEY = "sd_sales_tracker_v2";
+    const CURR_KEY = "sd_sales_curr_v2";
     let sales = JSON.parse(localStorage.getItem(KEY) || "[]");
+    let useCode = localStorage.getItem(CURR_KEY) === "SDG";
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    }
+
+    function fmtMoney(n) {
+      const unit = useCode ? "SDG" : "ج.س";
+      const formatted = Number(n || 0).toLocaleString("en-US", {
+        minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+        maximumFractionDigits: 2
+      });
+      return `${formatted} ${unit}`;
+    }
+
+    function toggleCurrency() {
+      useCode = !useCode;
+      localStorage.setItem(CURR_KEY, useCode ? "SDG" : "SYP_LABEL");
+      document.getElementById("currencyBtn").textContent = `العملة: ${useCode ? "SDG" : "ج.س"}`;
+      render();
+    }
 
     function save() {
       localStorage.setItem(KEY, JSON.stringify(sales));
       render();
     }
 
-    function render() {
-      const rows = document.getElementById("rows");
-      rows.innerHTML = "";
-      let total = 0;
-
-      sales.forEach((s, idx) => {
-        const lineTotal = s.qty * s.price;
-        total += lineTotal;
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${escapeHtml(s.item)}</td>
-          <td>${escapeHtml(s.customer || "-")}</td>
-          <td>${s.qty}</td>
-          <td>${lineTotal.toFixed(2)}</td>
-          <td>${s.date}</td>
-          <td><button class="danger" onclick="removeSale(${idx})">حذف</button></td>
-        `;
-        rows.appendChild(tr);
-      });
-
-      document.getElementById("count").textContent = sales.length;
-      document.getElementById("total").textContent = total.toFixed(2);
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      }[m]));
     }
 
     document.getElementById("saleForm").addEventListener("submit", e => {
       e.preventDefault();
+      const item = document.getElementById("item").value.trim();
+      const customer = document.getElementById("customer").value.trim();
+      const qty = Math.max(1, Number(document.getElementById("qty").value));
+      const price = Math.max(0, Number(document.getElementById("price").value));
+      const payment = document.getElementById("payment").value;
+
       sales.unshift({
-        item: document.getElementById("item").value.trim(),
-        customer: document.getElementById("customer").value.trim(),
-        qty: Number(document.getElementById("qty").value),
-        price: Number(document.getElementById("price").value),
-        date: new Date().toLocaleDateString("ar")
+        id: Date.now(),
+        item,
+        customer,
+        qty,
+        price,
+        payment,
+        dayKey: todayKey(),
+        dateText: new Date().toLocaleString("ar-SD", { dateStyle: "short", timeStyle: "short" })
       });
+
       e.target.reset();
       document.getElementById("qty").value = 1;
       save();
     });
 
-    function removeSale(idx) {
-      sales.splice(idx, 1);
+    function togglePayment(id) {
+      const s = sales.find(x => x.id === id);
+      if (!s) return;
+      s.payment = s.payment === "cash" ? "credit" : "cash";
+      save();
+    }
+
+    function removeSale(id) {
+      sales = sales.filter(x => x.id !== id);
       save();
     }
 
     function clearAll() {
-      if (confirm("هل أنت متأكد من مسح جميع السجلات؟")) {
+      if (!sales.length) return;
+      if (confirm("هل أنت متأكد من مسح كل سجلات المبيعات؟")) {
         sales = [];
         save();
       }
     }
 
     function exportCSV() {
-      const header = ["الصنف", "العميل", "الكمية", "سعر الوحدة", "الإجمالي", "التاريخ"];
-      const lines = [header.join(",")];
+      const unit = useCode ? "SDG" : "ج.س";
+      const rows = [
+        ["الصنف", "العميل", "الكمية", `سعر الوحدة (${unit})`, `الإجمالي (${unit})`, "الحالة", "التاريخ"]
+      ];
       sales.forEach(s => {
-        lines.push([
-          `"${s.item.replace(/"/g, '""')}"`,
-          `"${(s.customer || "").replace(/"/g, '""')}"`,
+        const total = s.qty * s.price;
+        rows.push([
+          s.item,
+          s.customer || "-",
           s.qty,
           s.price,
-          (s.qty * s.price).toFixed(2),
-          `"${s.date}"`
-        ].join(","));
+          total,
+          s.payment === "cash" ? "نقدي" : "آجل",
+          s.dateText
+        ]);
       });
-      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "sales-report.csv";
+      a.download = `sales-sdg-${todayKey()}.csv`;
       a.click();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(sales, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `sales-backup-${todayKey()}.json`;
+      a.click();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data)) throw new Error();
+          sales = data;
+          save();
+          alert("تمت استعادة النسخة الاحتياطية بنجاح.");
+        } catch {
+          alert("ملف النسخة الاحتياطية غير صالح.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    function render() {
+      const tKey = todayKey();
+      document.getElementById("todayLabel").textContent = `اليوم: ${new Date().toLocaleDateString("ar-SD")}`;
+      document.getElementById("currencyBtn").textContent = `العملة: ${useCode ? "SDG" : "ج.س"}`;
+
+      let totalAll = 0, totalToday = 0, totalCredit = 0;
+      sales.forEach(s => {
+        const line = s.qty * s.price;
+        totalAll += line;
+        if (s.dayKey === tKey) totalToday += line;
+        if (s.payment === "credit") totalCredit += line;
+      });
+
+      document.getElementById("kpiToday").textContent = fmtMoney(totalToday);
+      document.getElementById("kpiTotal").textContent = fmtMoney(totalAll);
+      document.getElementById("kpiCredit").textContent = fmtMoney(totalCredit);
+
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const scope = document.getElementById("filterScope").value;
+
+      const filtered = sales.filter(s => {
+        if (scope === "today" && s.dayKey !== tKey) return false;
+        if (scope === "credit" && s.payment !== "credit") return false;
+        if (!q) return true;
+        return (s.item || "").toLowerCase().includes(q) || (s.customer || "").toLowerCase().includes(q);
+      });
+
+      const list = document.getElementById("list");
+      if (!filtered.length) {
+        list.innerHTML = `<div class="empty">لا توجد عمليات مطابقة حالياً.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(s => {
+        const line = s.qty * s.price;
+        const isCash = s.payment === "cash";
+        return `
+          <div class="sale-item">
+            <div>
+              <div class="sale-title">
+                ${esc(s.item)}
+                <span class="badge ${isCash ? "cash" : "credit"}">${isCash ? "نقدي" : "آجل"}</span>
+              </div>
+              <div class="sale-meta">
+                العميل: ${esc(s.customer || "غير محدد")} • الكمية: ${s.qty} × ${fmtMoney(s.price)} • ${esc(s.dateText)}
+              </div>
+            </div>
+            <div class="sale-right">
+              <div class="sale-total">${fmtMoney(line)}</div>
+              <div class="mini-actions">
+                <button class="btn-lite" onclick="togglePayment(${s.id})">${isCash ? "تحويل لآجل" : "تم السداد"}</button>
+                <button class="btn-danger" onclick="removeSale(${s.id})">حذف</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     render();
